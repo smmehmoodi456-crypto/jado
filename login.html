@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login</title>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+  <script>
+    // Prevent login if already logged in
+    if (localStorage.getItem("isLoggedIn") === "true") {
+      Swal.fire({
+        icon: 'info',
+        title: 'Already logged in',
+        text: 'You are already logged in.'
+      }).then(() => {
+        window.location.href = "home.html";
+      });
+    }
+  </script>
+
+  <h2>Login</h2>
+  <form id="loginForm">
+    <input type="email" id="email" placeholder="Email" required><br><br>
+    <input type="password" id="password" placeholder="Password" required><br><br>
+    <button type="submit">Login</button>
+  </form>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      let email = document.getElementById("email").value.trim();
+      let password = document.getElementById("password").value;
+
+      // Get all users
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+
+      // Find matching user
+      let matchedUser = users.find(user => user.email === email && user.password === password);
+
+      if (matchedUser) {
+        localStorage.setItem("isLoggedIn", "true");
+        localStorage.setItem("currentUser", JSON.stringify(matchedUser));
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Login successful!',
+          text: 'Welcome back!'
+        }).then(() => {
+          window.location.href = "home.html";
+        });
+      } else {
+        Swal.fire({
+          icon: 'error',
+          title: 'Invalid credentials',
+          text: 'Please check your email or password.'
+        });
+      }
+    });
+  </script>
+</body>
+</html>

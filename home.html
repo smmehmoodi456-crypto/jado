@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Home Page</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+  <script>
+    // If no users exist, go to signup
+    if (!localStorage.getItem("users")) {
+      window.location.href = "signup.html";
+    }
+
+    // If not logged in, go to login
+    if (localStorage.getItem("isLoggedIn") !== "true") {
+      window.location.href = "login.html";
+    }
+
+    // Prevent going back to login/signup after login
+    window.history.forward();
+
+    // Get logged in user
+    let currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    if (!currentUser) {
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <h1>Welcome to Home Page</h1>
+  <h3 id="welcomeText"></h3>
+  <button onclick="logout()">Logout</button>
+
+  <script>
+    // Show logged in user email
+    document.getElementById("welcomeText").innerText =
+      "Logged in as: " + (currentUser?.email || "Unknown");
+
+    function logout() {
+      localStorage.setItem("isLoggedIn", "false");
+      localStorage.removeItem("currentUser"); // remove active session
+      Swal.fire({
+        icon: 'info',
+        title: 'Logged out',
+        text: 'You have been logged out successfully.'
+      }).then(() => {
+        window.location.href = "login.html";
+      });
+    }
+  </script>
+</body>
+</html>

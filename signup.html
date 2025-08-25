@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sign Up</title>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+  <h2>Sign Up</h2>
+  <form id="signupForm">
+    <input type="email" id="email" placeholder="Email" required><br><br>
+    <input type="password" id="password" placeholder="Password" required><br><br>
+    <input type="password" id="confirmPassword" placeholder="Confirm Password" required><br><br>
+    <button type="submit">Sign Up</button>
+  </form>
+
+  <script>
+    // Restrict signup if already logged in
+    if (localStorage.getItem("isLoggedIn") === "true") {
+      Swal.fire({
+        icon: 'info',
+        title: 'Already logged in',
+        text: 'Please log out before signing up a new account.'
+      }).then(() => {
+        window.location.href = "home.html";
+      });
+    }
+
+    document.getElementById("signupForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      let email = document.getElementById("email").value.trim();
+      let password = document.getElementById("password").value;
+      let confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (password !== confirmPassword) {
+        Swal.fire({ icon: 'error', title: 'Oops...', text: 'Passwords do not match!' });
+        return;
+      }
+
+      // Get existing users or empty array
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+
+      // Check if email already exists
+      let existingUser = users.find(user => user.email === email);
+      if (existingUser) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Email already registered',
+          text: 'Please login instead.'
+        }).then(() => {
+          window.location.href = "login.html";
+        });
+        return;
+      }
+
+      // Save new user
+      users.push({ email, password });
+      localStorage.setItem("users", JSON.stringify(users));
+
+      // Ensure logged out state
+      localStorage.setItem("isLoggedIn", "false");
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Sign up successful!',
+        text: 'Please login to continue.'
+      }).then(() => {
+        window.location.href = "login.html";
+      });
+    });
+  </script>
+</body>
+</html>
